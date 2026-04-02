@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, initial-scale=1.0">
+<title>Google TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --bg-elevated: #1a1a1a;
+    --bg-card: #222222;
+    --fg: #e8e8e8;
+    --fg-muted: #8a8a8a;
+    --accent: #8ab4f8;
+    --accent-bright: #a8c7fa;
+    --accent-green: #81c995;
+    --accent-red: #f28b82;
+    --accent-yellow: #fdd663;
+    --border: #333333;
+    --focus-ring: 0 0 0 3px #8ab4f8, 0 0 20px rgba(138,180,248,0.3);
+    --card-radius: 12px;
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Google Sans', 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    user-select: none;
+  }
+
+  /* ===== AMBIENT BACKGROUND ===== */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ambient-bg .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    animation: blobFloat 20s ease-in-out infinite alternate;
+  }
+  .ambient-bg .blob:nth-child(1) {
+    width: 600px; height: 600px;
+    background: var(--accent);
+    top: -10%; left: 10%;
+  }
+  .ambient-bg .blob:nth-child(2) {
+    width: 500px; height: 500px;
+    background: var(--accent-green);
+    bottom: -15%; right: 5%;
+    animation-delay: -7s;
+  }
+  .ambient-bg .blob:nth-child(3) {
+    width: 400px; height: 400px;
+    background: var(--accent-red);
+    top: 40%; left: 50%;
+    animation-delay: -13s;
+  }
+  @keyframes blobFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, -30px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+    100% { transform: translate(30px, -10px) scale(1.05); }
+  }
+
+  /* ===== TOP NAV ===== */
+  .top-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    padding: 0 48px;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(15,15,15,0.95) 60%, transparent);
+    transition: background var(--transition);
+  }
+  .top-nav.scrolled {
+    background: rgba(15,15,15,0.98);
+    backdrop-filter: blur(20px);
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: 48px;
+    cursor: pointer;
+    outline: none;
+    padding: 8px;
+    border-radius: 8px;
+  }
+  .nav-logo:focus-visible { box-shadow: var(--focus-ring); }
+  .nav-logo svg { width: 90px; height: 30px; }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+  .nav-tab {
+    background: none;
+    border: none;
+    color: var(--fg-muted);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 24px;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--fg); background: rgba(255,255,255,0.06); }
+  .nav-tab:focus-visible { box-shadow: var(--focus-ring); }
+  .nav-tab.active {
+    color: var(--fg);
+    background: rgba(255,255,255,0.1);
+  }
+  .nav-tab.active::after {
+    content: '';
+    display: block;
+    width: 20px; height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin: 6px auto 0;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+  }
+  .nav-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.06);
+    color: var(--fg-muted);
+    font-size: 18px;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.12); color: var(--fg); }
+  .nav-btn:focus-visible { box-shadow: var(--focus-ring); }
+  .nav-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-green));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #0f0f0f;
+    cursor: pointer;
+    outline: none;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+  .nav-avatar:focus-visible { border-color: var(--accent); box-shadow: var(--focus-ring); }
+
+  /* ===== MAIN CONTENT ===== */
+  .main-content {
+    position: relative;
+    z-index: 1;
+    height: 1080px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    padding-top: 72px;
+    scrollbar-width: none;
+  }
+  .main-content::-webkit-scrollbar { display: none; }
+
+  /* ===== HERO BANNER ===== */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 620px;
+    overflow: hidden;
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .hero-slide.active { opacity: 1; }
+  .hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-gradient {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, rgba(15,15,15,0.95) 0%, rgba(15,15,15,0.6) 40%, transparent 70%),
+      linear-gradient(to top, rgba(15,15,15,1) 0%, transparent 50%);
+  }
+  .hero-content {
+    position: absolute;
+    bottom: 80px;
+    left: 72px;
+    max-width: 560px;
+    z-index: 2;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(138,180,248,0.15);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .hero-title {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    letter-spacing: -0.5px;
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: var(--fg-muted);
+  }
+  .hero-meta .rating {
+    color: var(--accent-yellow);
+    font-weight: 500;
+  }
+  .hero-meta .dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--fg-muted);
+  }
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--fg-muted);
+    margin-bottom: 28px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+  }
+  .btn-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    background: var(--fg);
+    color: var(--bg);
+    border: none;
+    border-radius: 28px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+  }
+  .btn-play:hover { transform: scale(1.05); }
+  .btn-play:focus-visible { box-shadow: var(--focus-ring); }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    background: rgba(255,255,255,0.1);
+    color: var(--fg);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 28px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+    backdrop-filter: blur(10px);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.18); }
+  .btn-secondary:focus-visible { box-shadow: var(--focus-ring); }
+
+  /* Hero dots */
+  .hero-dots {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+  }
+  .hero-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: none;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+    padding: 0;
+  }
+  .hero-dot.active {
+    background: var(--accent);
+    width: 28px;
+    border-radius: 4px;
+  }
+  .hero-dot:focus-visible { box-shadow: var(--focus-ring); }
+
+  /* ===== CONTENT ROWS ===== */
+  .content-section {
+    padding: 0 48px;
+    margin-bottom: 40px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+  .section-see-all {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: all var(--transition);
+  }
+  .section-see-all:hover { background: rgba(138,180,248,0.1); }
+  .section-see-all:focus-visible { box-shadow: var(--focus-ring); }
+
+  .content-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 8px 4px 16px;
+    scrollbar-width: none;
+  }
+  .content-row::-webkit-scrollbar { display: none; }
+
+  /* ===== CONTENT CARDS ===== */
+  .card {
+    flex-shrink: 0;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+    position: relative;
+    background: var(--bg-card);
+  }
+  .card:focus-visible {
+    box-shadow: var(--focus-ring);
+    transform: scale(1.05);
+    z-index: 10;
+  }
+  .card:hover {
+    transform: scale(1.05);
+    z-index: 10;
+  }
+
+  /* Wide card */
+  .card-wide {
+    width: 320px;
+    height: 180px;
+  }
+  .card-wide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .card-wide:focus-visible img,
+  .card-wide:hover img {
+    transform: scale(1.08);
+  }
+
+  /* Tall card (poster) */
+  .card-poster {
+    width: 160px;
+    height: 240px;
+  }
+  .card-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .card-poster:focus-visible img,
+  .card-poster:hover img {
+    transform: scale(1.08);
+  }
+
+  /* Round card */
+  .card-round {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+  }
+  .card-round img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .card-round:focus-visible img,
+  .card-round:hover img {
+    transform: scale(1.08);
+  }
+
+  /* Card overlay */
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity var(--transition);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px;
+  }
+  .card:focus-visible .card-overlay,
+  .card:hover .card-overlay { opacity: 1; }
+  .card-overlay-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-overlay-sub {
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+
+  /* Card label (for round cards) */
+  .card-label {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fg-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 140px;
+  }
+
+  /* ===== POSTER ROW WRAPPER ===== */
+  .poster-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+  .poster-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .round-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: 10px;
+  }
+
+  /* ===== SEARCH OVERLAY ===== */
+  .search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15,15,15,0.97);
+    backdrop-filter: blur(30px);
+    display: none;
+    flex-direction: column;
+    padding: 80px 72px 48px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .search-overlay.open {
+    display: flex;
+    opacity: 1;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 800px;
+    margin-bottom: 40px;
+  }
+  .search-bar i {
+    font-size: 24px;
+    color: var(--fg-muted);
+  }
+  .search-input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--fg);
+    caret-color: var(--accent);
+  }
+  .search-input::placeholder { color: var(--fg-muted); opacity: 0.5; }
+  .search-close {
+    background: none;
+    border: none;
+    color: var(--fg-muted);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 12px;
+    border-radius: 8px;
+    outline: none;
+    transition: all var(--transition);
+  }
+  .search-close:hover { color: var(--fg); background: rgba(255,255,255,0.06); }
+  .search-close:focus-visible { box-shadow: var(--focus-ring); }
+  .search-results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .search-result-card {
+    width: 200px;
+    height: 120px;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+    position: relative;
+  }
+  .search-result-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .search-result-card:focus-visible {
+    box-shadow: var(--focus-ring);
+    transform: scale(1.05);
+  }
+  .search-no-result {
+    color: var(--fg-muted);
+    font-size: 18px;
+    text-align: center;
+    padding: 60px;
+  }
+
+  /* ===== DETAIL PANEL ===== */
+  .detail-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: var(--bg);
+    display: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .detail-panel::-webkit-scrollbar { display: none; }
+  .detail-panel.open {
+    display: block;
+    opacity: 1;
+  }
+  .detail-hero {
+    position: relative;
+    width: 100%;
+    height: 580px;
+  }
+  .detail-hero img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .detail-hero-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--bg) 0%, rgba(15,15,15,0.4) 50%, rgba(15,15,15,0.2) 100%);
+  }
+  .detail-back {
+    position: absolute;
+    top: 24px;
+    left: 48px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.5);
+    color: var(--fg);
+    font-size: 20px;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+  .detail-back:hover { background: rgba(0,0,0,0.7); }
+  .detail-back:focus-visible { box-shadow: var(--focus-ring); }
+  .detail-info {
+    margin-top: -120px;
+    position: relative;
+    z-index: 2;
+    padding: 0 72px 72px;
+    display: flex;
+    gap: 48px;
+  }
+  .detail-poster {
+    flex-shrink: 0;
+    width: 220px;
+    height: 330px;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .detail-poster img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .detail-text {
+    flex: 1;
+    padding-top: 80px;
+  }
+  .detail-title {
+    font-size: 44px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+    color: var(--fg-muted);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .detail-meta .rating {
+    color: var(--accent-yellow);
+    font-weight: 600;
+  }
+  .detail-meta .tag {
+    background: rgba(255,255,255,0.08);
+    padding: 4px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .detail-description {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--fg-muted);
+    margin-bottom: 32px;
+    max-width: 700px;
+  }
+  .detail-actions {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+  .detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 200px);
+    gap: 24px;
+  }
+  .detail-info-item label {
+    display: block;
+    font-size: 12px;
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .detail-info-item span {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toast i { color: var(--accent-green); }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-10px); }
+  }
+
+  /* ===== D-PAD INDICATOR ===== */
+  .dpad-hint {
+    position: fixed;
+    bottom: 20px;
+    right: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--fg-muted);
+    font-size: 13px;
+    z-index: 50;
+    opacity: 0.6;
+  }
+  .dpad-keys {
+    display: grid;
+    grid-template-columns: repeat(3, 28px);
+    grid-template-rows: repeat(2, 28px);
+    gap: 3px;
+  }
+  .dpad-key {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--fg-muted);
+  }
+
+  /* ===== ROW SCROLL ARROWS ===== */
+  .row-wrapper {
+    position: relative;
+  }
+  .row-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,0.7);
+    color: var(--fg);
+    font-size: 18px;
+    cursor: pointer;
+    outline: none;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all var(--transition);
+    backdrop-filter: blur(10px);
+  }
+  .row-wrapper:hover .row-arrow { opacity: 1; }
+  .row-arrow:hover { background: rgba(0,0,0,0.9); }
+  .row-arrow:focus-visible { box-shadow: var(--focus-ring); opacity: 1; }
+  .row-arrow.left { left: -8px; }
+  .row-arrow.right { right: -8px; }
+
+  /* ===== LOADING SHIMMER ===== */
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .shimmer {
+    background: linear-gradient(90deg, var(--bg-card) 25%, #2a2a2a 50%, var(--bg-card) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease infinite;
+  }
+
+  /* ===== REDUCED MOTION ===== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient Background -->
+<div class="ambient-bg">
+  <div class="blob"></div>
+  <div class="blob"></div>
+  <div class="blob"></div>
+</div>
+
+<!-- Top Navigation -->
+<nav class="top-nav" id="topNav" role="navigation" aria-label="Main navigation">
+  <div class="nav-logo" tabindex="0" aria-label="Google TV Home" onclick="goHome()">
+    <svg viewBox="0 0 90 30" fill="none">
+      <text x="0" y="24" font-family="Google Sans, sans-serif" font-size="22" font-weight="700" fill="#e8e8e8">
+        <tspan fill="#8ab4f8">G</tspan><tspan fill="#f28b82">o</tspan><tspan fill="#fdd663">o</tspan><tspan fill="#81c995">g</tspan><tspan fill="#8ab4f8">l</tspan><tspan fill="#f28b82">e</tspan>
+        <tspan dx="6" fill="#e8e8e8">TV</tspan>
+      </text>
+    </svg>
+  </div>
+  <div class="nav-tabs" role="tablist">
+    <button class="nav-tab active" role="tab" tabindex="0" data-tab="home">Home</button>
+    <button class="nav-tab" role="tab" tabindex="-1" data-tab="movies">Movies</button>
+    <button class="nav-tab" role="tab" tabindex="-1" data-tab="shows">Shows</button>
+    <button class="nav-tab" role="tab" tabindex="-1" data-tab="apps">Apps</button>
+    <button class="nav-tab" role="tab" tabindex="-1" data-tab="library">Library</button>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn" aria-label="Search" tabindex="-1" onclick="openSearch()"><i class="fas fa-search"></i></button>
+    <button class="nav-btn" aria-label="Settings" tabindex="-1" onclick="showToast('Settings coming soon')"><i class="fas fa-cog"></i></button>
+    <div class="nav-avatar" tabindex="-1" aria-label="User profile" onclick="showToast('Profile menu')">A</div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content" id="mainContent" role="main">
+
+  <!-- Hero Banner -->
+  <section class="hero" id="heroSection" aria-label="Featured content">
+    <div class="hero-slide active" data-slide="0">
+      <img class="hero-img" src="https://picsum.photos/seed/gtv-hero1/1920/620.jpg" alt="Featured movie backdrop">
+      <div class="hero-gradient"></div>
+      <div class="hero-content">
+        <span class="hero-badge"><i class="fas fa-fire"></i> Trending Now</span>
+        <h1 class="hero-title">The Last Frontier</h1>
+        <div class="hero-meta">
+          <span class="rating"><i class="fas fa-star"></i> 9.2</span>
+          <span class="dot"></span>
+          <span>2024</span>
+          <span class="dot"></span>
+          <span>2h 34min</span>
+          <span class="dot"></span>
+          <span>Sci-Fi</span>
+        </div>
+        <p class="hero-desc">In the year 2187, humanity's last colony ship ventures beyond known space, carrying the remnants of civilization to an uncertain destiny among the stars.</p>
+        <div class="hero-actions">
+          <button class="btn-play" tabindex="0" onclick="showToast('Playing The Last Frontier')"><i class="fas fa-play"></i> Watch Now</button>
+          <button class="btn-secondary" tabindex="-1" onclick="openDetail(0)"><i class="fas fa-info-circle"></i> Details</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-slide" data-slide="1">
+      <img class="hero-img" src="https://picsum.photos/seed/gtv-hero2/1920/620.jpg" alt="Featured show backdrop">
+      <div class="hero-gradient"></div>
+      <div class="hero-content">
+        <span class="hero-badge"><i class="fas fa-bolt"></i> New Release</span>
+        <h1 class="hero-title">Neon Streets</h1>
+        <div class="hero-meta">
+          <span class="rating"><i class="fas fa-star"></i> 8.7</span>
+          <span class="dot"></span>
+          <span>2024</span>
+          <span class="dot"></span>
+          <span>Season 1</span>
+          <span class="dot"></span>
+          <span>Thriller</span>
+        </div>
+        <p class="hero-desc">A disgraced detective navigates the dangerous underworld of a rain-soaked cyberpunk city where every shadow hides a secret and trust is the deadliest currency.</p>
+        <div class="hero-actions">
+          <button class="btn-play" tabindex="-1" onclick="showToast('Playing Neon Streets')"><i class="fas fa-play"></i> Watch Now</button>
+          <button class="btn-secondary" tabindex="-1" onclick="openDetail(1)"><i class="fas fa-info-circle"></i> Details</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-slide" data-slide="2">
+      <img class="hero-img" src="https://picsum.photos/seed/gtv-hero3/1920/620.jpg" alt="Featured movie backdrop">
+      <div class="hero-gradient"></div>
+      <div class="hero-content">
+        <span class="hero-badge"><i class="fas fa-trophy"></i> Award Winner</span>
+        <h1 class="hero-title">Echoes of Tomorrow</h1>
+        <div class="hero-meta">
+          <span class="rating"><i class="fas fa-star"></i> 9.4</span>
+          <span class="dot"></span>
+          <span>2023</span>
+          <span class="dot"></span>
+          <span>1h 58min</span>
+          <span class="dot"></span>
+          <span>Drama</span>
+        </div>
+        <p class="hero-desc">A physicist discovers messages from her future self, each one revealing a choice that could save — or destroy — everything she loves.</p>
+        <div class="hero-actions">
+          <button class="btn-play" tabindex="-1" onclick="showToast('Playing Echoes of Tomorrow')"><i class="fas fa-play"></i> Watch Now</button>
+          <button class="btn-secondary" tabindex="-1" onclick="openDetail(2)"><i class="fas fa-info-circle"></i> Details</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-dots" role="tablist" aria-label="Featured slides">
+      <button class="hero-dot active" data-dot="0" tabindex="0" aria-label="Slide 1"></button>
+      <button class="hero-dot" data-dot="1" tabindex="-1" aria-label="Slide 2"></button>
+      <button class="hero-dot" data-dot="2" tabindex="-1" aria-label="Slide 3"></button>
+    </div>
+  </section>
+
+  <!-- Content rows generated by JS -->
+  <div id="contentRows"></div>
+
+</main>
+
+<!-- Search Overlay -->
+<div class="search-overlay" id="searchOverlay" role="dialog" aria-label="Search">
+  <div class="search-bar">
+    <i class="fas fa-search"></i>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search movies, shows, and more..." autofocus>
+    <button class="search-close" onclick="closeSearch()" aria-label="Close search"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-panel" id="detailPanel" role="dialog" aria-label="Content details">
+  <div class="detail-hero" id="detailHero">
+    <img id="detailHeroImg" src="" alt="">
+    <div class="detail-hero-gradient"></div>
+    <button class="detail-back" onclick="closeDetail()" aria-label="Go back"><i class="fas fa-arrow-left"></i></button>
+  </div>
+  <div class="detail-info">
+    <div class="detail-poster"><img id="detailPoster" src="" alt=""></div>
+    <div class="detail-text">
+      <h1 class="detail-title" id="detailTitle"></h1>
+      <div class="detail-meta" id="detailMeta"></div>
+      <p class="detail-description" id="detailDesc"></p>
+      <div class="detail-actions">
+        <button class="btn-play" tabindex="0" onclick="showToast('Starting playback')"><i class="fas fa-play"></i> Play</button>
+        <button class="btn-secondary" tabindex="-1" onclick="showToast('Added to watchlist')"><i class="fas fa-plus"></i> Watchlist</button>
+        <button class="btn-secondary" tabindex="-1" onclick="showToast('Download started')"><i class="fas fa-download"></i> Download</button>
+      </div>
+      <div class="detail-info-grid" id="detailGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- D-Pad Hint -->
+<div class="dpad-hint">
+  <div class="dpad-keys">
+    <div></div>
+    <div class="dpad-key"><i class="fas fa-chevron-up" style="font-size:9px"></i></div>
+    <div></div>
+    <div class="dpad-key"><i class="fas fa-chevron-left" style="font-size:9px"></i></div>
+    <div class="dpad-key"><i class="fas fa-chevron-down" style="font-size:9px"></i></div>
+    <div class="dpad-key"><i class="fas fa-chevron-right" style="font-size:9px"></i></div>
+  </div>
+  <span>Use arrow keys to navigate</span>
+</div>
+
+<script>
+// ===== DATA =====
+const allContent = [
+  { id: 0, title: "The Last Frontier", year: 2024, rating: 9.2, duration: "2h 34min", genre: "Sci-Fi", desc: "In the year 2187, humanity's last colony ship ventures beyond known space, carrying the remnants of civilization to an uncertain destiny among the stars.", director: "Elena Vasquez", cast: "James Chen, Mira Johansson, Omar Patel", maturity: "PG-13", seed: "gtv-hero1" },
+  { id: 1, title: "Neon Streets", year: 2024, rating: 8.7, duration: "Season 1", genre: "Thriller", desc: "A disgraced detective navigates the dangerous underworld of a rain-soaked cyberpunk city where every shadow hides a secret.", director: "Riku Tanaka", cast: "Ava Morales, Leo Park, Sarah Kim", maturity: "TV-MA", seed: "gtv-hero2" },
+  { id: 2, title: "Echoes of Tomorrow", year: 2023, rating: 9.4, duration: "1h 58min", genre: "Drama", desc: "A physicist discovers messages from her future self, each one revealing a choice that could save or destroy everything she loves.", director: "Sofia Andersen", cast: "Claire Dubois, Nathan Wright, Yuki Tanabe", maturity: "PG", seed: "gtv-hero3" },
+  { id: 3, title: "Iron Skies", year: 2024, rating: 8.1, duration: "2h 12min", genre: "Action", desc: "Fighter pilots engage in a high-stakes aerial conflict when an unknown force threatens global airspace.", director: "Marcus Webb", cast: "Jack Reeves, Ana Torres, Dmitry Volkov", maturity: "PG-13", seed: "gtv-act1" },
+  { id: 4, title: "Whispers in the Dark", year: 2023, rating: 8.5, duration: "1h 48min", genre: "Horror", desc: "A family moves into a centuries-old manor only to discover the walls remember every secret ever spoken within them.", director: "Park Ji-eun", cast: "Emily Hart, David Chen, Luna Vasquez", maturity: "R", seed: "gtv-hor1" },
+  { id: 5, title: "The Grand Illusion", year: 2024, rating: 8.9, duration: "2h 21min", genre: "Mystery", desc: "A world-renowned magician's final trick goes terribly wrong, revealing a conspiracy that spans decades.", director: "Antoine Moreau", cast: "Isabelle Fontaine, Marco Ricci, Hannah Lee", maturity: "PG-13", seed: "gtv-mys1" },
+  { id: 6, title: "Solar Winds", year: 2023, rating: 7.8, duration: "1h 55min", genre: "Sci-Fi", desc: "When the sun begins to die ahead of schedule, a team of astronauts must reignite it using experimental technology.", director: "Kwame Asante", cast: "Amara Obi, Ryan Cooper, Mei Lin", maturity: "PG-13", seed: "gtv-scifi2" },
+  { id: 7, title: "Midnight Garden", year: 2024, rating: 9.0, duration: "2h 05min", genre: "Romance", desc: "Two strangers meet in a mysterious garden that only appears at midnight, discovering their lives are deeply intertwined.", director: "Lucia Fernandez", cast: "Olivia Hart, Julian Kim, Rosa Martinez", maturity: "PG", seed: "gtv-rom1" },
+  { id: 8, title: "Concrete Jungle", year: 2023, rating: 8.3, duration: "1h 42min", genre: "Crime", desc: "A former criminal is pulled back into the underworld when her sister is kidnapped by a rival syndicate.", director: "Darnell Brooks", cast: "Zoe Washington, Marcus Thompson, Kenji Sato", maturity: "R", seed: "gtv-crim1" },
+  { id: 9, title: "Wild Hearts", year: 2024, rating: 8.6, duration: "1h 51min", genre: "Adventure", desc: "A wildlife photographer embarks on a dangerous journey through unmapped territories to capture a legendary species on film.", director: "Freya Lindqvist", cast: "Erik Strand, Priya Sharma, Ben Carter", maturity: "PG", seed: "gtv-adv1" },
+  { id: 10, title: "Code Red", year: 2024, rating: 8.0, duration: "2h 18min", genre: "Thriller", desc: "A cybersecurity analyst uncovers a plot to shut down the world's power grids and must act before time runs out.", director: "Alex Petrov", cast: "Nina Kozlov, Daniel Park, Sarah Mitchell", maturity: "PG-13", seed: "gtv-thr2" },
+  { id: 11, title: "The Painter", year: 2023, rating: 9.1, duration: "2h 08min", genre: "Drama", desc: "An aging artist discovers that her lost masterpiece holds the key to a decades-old mystery that could change art history.", director: "Margaret O'Connell", cast: "Helen Mirren-type, Ian McKellen-type, Saoirse-type", maturity: "PG-13", seed: "gtv-dra2" },
+  { id: 12, title: "Velocity", year: 2024, rating: 7.9, duration: "1h 56min", genre: "Action", desc: "Underground street racers are recruited for an impossible heist that requires driving skills beyond human limits.", director: "Carlos Mendez", cast: "Diego Luna-type, Gal Gadot-type, Idris-type", maturity: "PG-13", seed: "gtv-act2" },
+  { id: 13, title: "Frozen Kingdom", year: 2023, rating: 8.4, duration: "1h 49min", genre: "Fantasy", desc: "A young queen must journey to the heart of an eternal winter to break a curse that threatens to consume her kingdom.", director: "Astrid Holm", cast: "Alicia Vikander-type, Oscar Isaac-type", maturity: "PG", seed: "gtv-fan1" },
+  { id: 14, title: "Deep Blue", year: 2024, rating: 8.2, duration: "1h 44min", genre: "Documentary", desc: "An unprecedented exploration of the ocean's deepest trenches reveals creatures and ecosystems never before seen by human eyes.", director: "Jacques Perrin-type", cast: "Narrator: Cate Blanchett-type", maturity: "G", seed: "gtv-doc1" },
+  { id: 15, title: "Shadow Protocol", year: 2024, rating: 8.8, duration: "2h 15min", genre: "Espionage", desc: "A double agent must navigate a web of betrayal when both sides of the Cold War discover their most valuable asset is playing them.", director: "John le Carré-type", cast: "Tom Hardy-type, Charlize-type", maturity: "R", seed: "gtv-esp1" },
+  { id: 16, title: "Rise Up", year: 2024, rating: 8.5, duration: "1h 52min", genre: "Comedy", desc: "A down-on-their-luck band enters a nationwide competition, encountering absurd obstacles and unexpected friendships along the way.", director: "Greta Gerwig-type", cast: "Florence Pugh-type, Andrew Garfield-type", maturity: "PG-13", seed: "gtv-com1" },
+  { id: 17, title: "Crimson Peak", year: 2023, rating: 7.7, duration: "1h 38min", genre: "Horror", desc: "An architect inherits a crumbling gothic mansion only to learn its foundations are built on something far more sinister than stone.", director: "Guillermo-type", cast: "Jessica Chastain-type, Tom Hiddleston-type", maturity: "R", seed: "gtv-hor2" },
+];
+
+// Content rows configuration
+const rowConfigs = [
+  { title: "Trending Now", ids: [0, 3, 5, 10, 15, 12], type: "wide" },
+  { title: "Top Rated Movies", ids: [2, 7, 11, 5, 1, 9], type: "poster" },
+  { title: "New Releases", ids: [0, 1, 3, 5, 10, 12, 16, 13], type: "wide" },
+  { title: "Action & Adventure", ids: [3, 12, 9, 10, 15, 6], type: "poster" },
+  { title: "Your Watchlist", ids: [2, 7, 14, 8, 13, 17], type: "wide" },
+  { title: "Critically Acclaimed", ids: [11, 2, 7, 5, 15, 1], type: "poster" },
+  { title: "Sci-Fi & Fantasy", ids: [0, 6, 13, 4, 17, 3], type: "wide" },
+  { title: "Hidden Gems", ids: [8, 14, 16, 17, 4, 6], type: "poster" },
+];
+
+// ===== GENERATE CONTENT ROWS =====
+function buildContentRows() {
+  const container = document.getElementById('contentRows');
+  container.innerHTML = '';
+  rowConfigs.forEach((row, ri) => {
+    const section = document.createElement('section');
+    section.className = 'content-section';
+    section.setAttribute('aria-label', row.title);
+    section.innerHTML = `
+      <div class="section-header">
+        <h2 class="section-title">${row.title}</h2>
+        <button class="section-see-all" tabindex="-1">See all</button>
+      </div>
+      <div class="row-wrapper">
+        <button class="row-arrow left" tabindex="-1" aria-label="Scroll left" onclick="scrollRow(this, -1)"><i class="fas fa-chevron-left"></i></button>
+        <div class="content-row" id="row-${ri}" data-row-index="${ri}"></div>
+        <button class="row-arrow right" tabindex="-1" aria-label="Scroll right" onclick="scrollRow(this, 1)"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    `;
+    container.appendChild(section);
+
+    const rowEl = section.querySelector('.content-row');
+    row.ids.forEach(id => {
+      const item = allContent.find(c => c.id === id);
+      if (!item) return;
+
+      if (row.type === 'wide') {
+        const card = document.createElement('div');
+        card.className = 'card card-wide';
+        card.tabIndex = -1;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', item.title);
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <img src="https://picsum.photos/seed/${item.seed}/640/360.jpg" alt="${item.title}" loading="lazy">
+          <div class="card-overlay">
+            <div class="card-overlay-title">${item.title}</div>
+            <div class="card-overlay-sub">${item.year} · ${item.genre}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => openDetail(item.id));
+        rowEl.appendChild(card);
+      } else {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'poster-item';
+        const card = document.createElement('div');
+        card.className = 'card card-poster';
+        card.tabIndex = -1;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', item.title);
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <img src="https://picsum.photos/seed/${item.seed}-poster/320/480.jpg" alt="${item.title}" loading="lazy">
+          <div class="card-overlay">
+            <div class="card-overlay-title">${item.title}</div>
+            <div class="card-overlay-sub">${item.year} · ${item.rating}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => openDetail(item.id));
+        wrapper.appendChild(card);
+        const label = document.createElement('div');
+        label.className = 'card-label';
+        label.textContent = item.title;
+        wrapper.appendChild(label);
+        rowEl.appendChild(wrapper);
+      }
+    });
+  });
+}
+
+// ===== ROW SCROLLING =====
+function scrollRow(btn, direction) {
+  const row = btn.parentElement.querySelector('.content-row');
+  row.scrollBy({ left: direction * 600, behavior: 'smooth' });
+}
+
+// ===== HERO SLIDESHOW =====
+let currentSlide = 0;
+const totalSlides = 3;
+let heroInterval;
+
+function goToSlide(index) {
+  document.querySelectorAll('.hero-slide').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.hero-dot').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.hero-slide')[index].classList.add('active');
+  document.querySelectorAll('.hero-dot')[index].classList.add('active');
+  currentSlide = index;
+}
+
+function nextSlide() {
+  goToSlide((currentSlide + 1) % totalSlides);
+}
+
+function startHeroInterval() {
+  heroInterval = setInterval(nextSlide, 6000);
+}
+
+function resetHeroInterval() {
+  clearInterval(heroInterval);
+  startHeroInterval();
+}
+
+document.querySelectorAll('.hero-dot').forEach(dot => {
+  dot.addEventListener('click', () => {
+    goToSlide(parseInt(dot.dataset.dot));
+    resetHeroInterval();
+  });
+});
+
+startHeroInterval();
+
+// ===== SEARCH =====
+function openSearch() {
+  const overlay = document.getElementById('searchOverlay');
+  overlay.classList.add('open');
+  setTimeout(() => document.getElementById('searchInput').focus(), 100);
+  document.getElementById('searchInput').value = '';
+  renderSearchResults('');
+}
+
+function closeSearch() {
+  document.getElementById('searchOverlay').classList.remove('open');
+}
+
+document.getElementById('searchInput').addEventListener('input', function() {
+  renderSearchResults(this.value);
+});
+
+function renderSearchResults(query) {
+  const container = document.getElementById('searchResults');
+  const q = query.toLowerCase().trim();
+  if (!q) {
+    // Show all content when empty
+    container.innerHTML = allContent.map(item => `
+      <div class="search-result-card" tabindex="0" role="button" aria-label="${item.title}" onclick="closeSearch(); openDetail(${item.id})">
+        <img src="https://picsum.photos/seed/${item.seed}/400/240.jpg" alt="${item.title}" loading="lazy">
+        <div class="card-overlay" style="opacity:1">
+          <div class="card-overlay-title">${item.title}</div>
+          <div class="card-overlay-sub">${item.year} · ${item.genre}</div>
+        </div>
+      </div>
+    `).join('');
+    return;
+  }
+  const filtered = allContent.filter(c =>
+    c.title.toLowerCase().includes(q) ||
+    c.genre.toLowerCase().includes(q) ||
+    c.desc.toLowerCase().includes(q) ||
+    c.year.toString().includes(q)
+  );
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="search-no-result">No results found for "' + query + '"</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(item => `
+    <div class="search-result-card" tabindex="0" role="button" aria-label="${item.title}" onclick="closeSearch(); openDetail(${item.id})">
+      <img src="https://picsum.photos/seed/${item.seed}/400/240.jpg" alt="${item.title}" loading="lazy">
+      <div class="card-overlay" style="opacity:1">
+        <div class="card-overlay-title">${item.title}</div>
+        <div class="card-overlay-sub">${item.year} · ${item.genre}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== DETAIL PANEL =====
+function openDetail(id) {
+  const item = allContent.find(c => c.id === id);
+  if (!item) return;
+  const panel = document.getElementById('detailPanel');
+  document.getElementById('detailHeroImg').src = `https://picsum.photos/seed/${item.seed}/1920/580.jpg`;
+  document.getElementById('detailPoster').src = `https://picsum.photos/seed/${item.seed}-poster/440/660.jpg`;
+  document.getElementById('detailTitle').textContent = item.title;
+  document.getElementById('detailDesc').textContent = item.desc;
+  document.getElementById('detailMeta').innerHTML = `
+    <span class="rating"><i class="fas fa-star"></i> ${item.rating}</span>
+    <span class="dot"></span>
+    <span>${item.year}</span>
+    <span class="dot"></span>
+    <span>${item.duration}</span>
+    <span class="dot"></span>
+    <span class="tag">${item.genre}</span>
+    <span class="tag">${item.maturity}</span>
+  `;
+  document.getElementById('detailGrid').innerHTML = `
+    <div class="detail-info-item"><label>Director</label><span>${item.director}</span></div>
+    <div class="detail-info-item"><label>Cast</label><span>${item.cast}</span></div>
+    <div class="detail-info-item"><label>Audio</label><span>English, 5.1 Surround</span></div>
+    <div class="detail-info-item"><label>Subtitles</label><span>English, Spanish, French</span></div>
+    <div class="detail-info-item"><label>Format</label><span>4K Ultra HD, HDR</span></div>
+    <div class="detail-info-item"><label>Availability</label><span style="color:var(--accent-green)">Streaming Now</span></div>
+  `;
+  panel.classList.add('open');
+  panel.scrollTop = 0;
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+}
+
+// ===== TOAST =====
+function showToast(message) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ===== GO HOME =====
+function goHome() {
+  closeDetail();
+  closeSearch();
+  document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+  // Reset active tab
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === 0);
+    t.tabIndex = i === 0 ? 0 : -1;
+  });
+}
+
+// ===== NAV TABS =====
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => {
+      t.classList.remove('active');
+      t.tabIndex = -1;
+    });
+    tab.classList.add('active');
+    tab.tabIndex = 0;
+    document.getElementById('mainContent').scrollTo({ top: 0, behavior: 'smooth' });
+    if (tab.dataset.tab !== 'home') {
+      showToast(`${tab.textContent} — content updated`);
+    }
+  });
+});
+
+// ===== SCROLL DETECTION FOR NAV =====
+document.getElementById('mainContent').addEventListener('scroll', function() {
+  document.getElementById('topNav').classList.toggle('scrolled', this.scrollTop > 60);
+});
+
+// ===== KEYBOARD / D-PAD NAVIGATION =====
+// Spatial navigation system for TV remote / keyboard
+const focusableSelector = '[tabindex="0"], [tabindex="-1"]';
+
+document.addEventListener('keydown', function(e) {
+  // Escape closes overlays
+  if (e.key === 'Escape') {
+    if (document.getElementById('searchOverlay').classList.contains('open')) {
+      closeSearch();
+      e.preventDefault();
+      return;
+    }
+    if (document.getElementById('detailPanel').classList.contains('open')) {
+      closeDetail();
+      e.preventDefault();
+      return;
+    }
+  }
+
+  // If search is open, let input handle keys normally (except Escape above)
+  if (document.getElementById('searchOverlay').classList.contains('open')) return;
+  // If detail is open, let Escape handle it
+  if (document.getElementById('detailPanel').classList.contains('open')) return;
+
+  const focused = document.activeElement;
+  if (!focused) return;
+
+  // Arrow key spatial navigation
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    e.preventDefault();
+    spatialNavigate(e.key, focused);
+  }
+
+  // Enter to activate
+  if (e.key === 'Enter') {
+    focused.click();
+  }
+});
+
+function spatialNavigate(direction, current) {
+  const allFocusable = Array.from(document.querySelectorAll(
+    '.nav-tab, .nav-btn, .nav-avatar, .nav-logo, .card, .card-poster, .btn-play, .btn-secondary, .section-see-all, .hero-dot, .row-arrow'
+  )).filter(el => {
+    // Must be visible
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 &&
+      rect.top < 1080 && rect.bottom > 0 &&
+      rect.left < 1920 && rect.right > 0;
+  });
+
+  if (allFocusable.length === 0) return;
+
+  const currentRect = current.getBoundingClientRect();
+  const cx = currentRect.left + currentRect.width / 2;
+  const cy = currentRect.top + currentRect.height / 2;
+
+  let candidates = [];
+
+  allFocusable.forEach(el => {
+    if (el === current) return;
+    const r = el.getBoundingClientRect();
+    const ex = r.left + r.width / 2;
+    const ey = r.top + r.height / 2;
+    const dx = ex - cx;
+    const dy = ey - cy;
+
+    if (direction === 'ArrowRight' && dx > 10) {
+      candidates.push({ el, score: dx + Math.abs(dy) * 2 });
+    } else if (direction === 'ArrowLeft' && dx < -10) {
+      candidates.push({ el, score: -dx + Math.abs(dy) * 2 });
+    } else if (direction === 'ArrowDown' && dy > 10) {
+      candidates.push({ el, score: dy + Math.abs(dx) * 2 });
+    } else if (direction === 'ArrowUp' && dy < -10) {
+      candidates.push({ el, score: -dy + Math.abs(dx) * 2 });
+    }
+  });
+
+  if (candidates.length === 0) return;
+
+  candidates.sort((a, b) => a.score - b.score);
+  const target = candidates[0].el;
+
+  // Make sure it's focusable
+  target.tabIndex = 0;
+  target.focus();
+
+  // Scroll into view
+  target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+}
+
+// ===== INITIALIZE =====
+buildContentRows();
+
+// Set initial focus on logo
+document.querySelector('.nav-logo').focus();
+</script>
+</body>
+</html>
